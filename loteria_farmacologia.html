@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lotería de Farmacología</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #1a0a2e;
+    --bg-card: #fdf6e3;
+    --bg-card-alt: #faf0d7;
+    --gold: #d4a017;
+    --gold-light: #f0c75e;
+    --red: #c0392b;
+    --red-dark: #922b21;
+    --blue: #2471a3;
+    --green: #1e8449;
+    --purple: #7d3c98;
+    --orange: #e67e22;
+    --teal: #17a589;
+    --border: #3e2723;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  .page-bg {
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(125, 60, 152, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(36, 113, 163, 0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(212, 160, 23, 0.08) 0%, transparent 50%),
+      var(--bg-deep);
+    min-height: 100vh;
+    padding: 30px 20px 60px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.8s ease-out;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: var(--gold-light);
+    text-shadow: 2px 3px 6px rgba(0,0,0,0.5);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    position: relative;
+    display: inline-block;
+  }
+
+  .header h1::after {
+    content: '';
+    display: block;
+    width: 60%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 8px auto 0;
+  }
+
+  .header p {
+    font-family: 'Crimson Pro', serif;
+    color: rgba(255,255,255,0.6);
+    font-size: 1.05rem;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    animation: fadeDown 0.8s ease-out 0.2s both;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 10px 22px;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--bg-deep);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212,160,23,0.4);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--gold-light);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(212,160,23,0.15);
+    transform: translateY(-2px);
+  }
+
+  /* CALLER CARD */
+  .caller-section {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.8s ease-out 0.3s both;
+  }
+
+  .caller-card {
+    display: inline-block;
+    background: var(--bg-card);
+    border: 4px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 32px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5), inset 0 0 30px rgba(212,160,23,0.08);
+    min-width: 260px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s ease;
+  }
+
+  .caller-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--red), var(--gold), var(--green), var(--blue), var(--purple));
+  }
+
+  .caller-label {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.85rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .caller-icon {
+    font-size: 3rem;
+    margin: 6px 0;
+    display: block;
+  }
+
+  .caller-name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--border);
+    margin-bottom: 4px;
+  }
+
+  .caller-desc {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.92rem;
+    color: #666;
+    font-style: italic;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .caller-number {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    color: var(--red);
+    opacity: 0.3;
+  }
+
+  /* BOARD */
+  .board-title {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: var(--gold-light);
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+    animation: fadeDown 0.8s ease-out 0.4s both;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 720px;
+    margin: 0 auto;
+    animation: fadeDown 0.8s ease-out 0.5s both;
+  }
+
+  /* INDIVIDUAL CARD */
+  .card {
+    background: var(--bg-card);
+    border: 3px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+  }
+
+  .card:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+  }
+
+  .card.marked {
+    background: linear-gradient(135deg, #2d1b4e, #1a3a5c);
+    border-color: var(--gold);
+  }
+
+  .card.marked .card-icon { opacity: 0.9; }
+  .card.marked .card-name { color: var(--gold-light); }
+  .card.marked .card-hint { color: rgba(255,255,255,0.5); }
+  .card.marked .card-number { color: rgba(255,255,255,0.2); }
+
+  .card.marked::after {
+    content: '✦';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 4rem;
+    color: rgba(212,160,23,0.2);
+    pointer-events: none;
+  }
+
+  .card-number {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 0.75rem;
+    color: rgba(62,39,35,0.25);
+  }
+
+  .card-category {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 0.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: white;
+  }
+
+  .cat-analgesico { background: var(--red); }
+  .cat-antibiotico { background: var(--green); }
+  .cat-cardiovascular { background: var(--blue); }
+  .cat-snc { background: var(--purple); }
+  .cat-antiinflamatorio { background: var(--orange); }
+  .cat-endocrino { background: var(--teal); }
+  .cat-otro { background: #7f8c8d; }
+
+  .card-icon {
+    font-size: 2.2rem;
+    margin: 2px 0;
+    filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.15));
+    transition: all 0.3s;
+  }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: clamp(0.6rem, 1.8vw, 0.82rem);
+    color: var(--border);
+    line-height: 1.15;
+    margin: 3px 0 2px;
+    transition: color 0.3s;
+  }
+
+  .card-hint {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(0.5rem, 1.4vw, 0.68rem);
+    color: #888;
+    font-style: italic;
+    line-height: 1.2;
+    padding: 0 4px;
+  }
+
+  /* PRINT */
+  .print-section {
+    text-align: center;
+    margin-top: 36px;
+    animation: fadeDown 0.8s ease-out 0.6s both;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(212,160,23,0.2);
+    color: rgba(255,255,255,0.35);
+    font-size: 0.78rem;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  /* PRINT STYLES */
+  @media print {
+    body, .page-bg { background: white !important; }
+    .controls, .caller-section, .print-section, .footer { display: none !important; }
+    .board { max-width: 100%; gap: 6px; }
+    .card { 
+      border: 2px solid #333 !important; 
+      background: white !important;
+      break-inside: avoid;
+    }
+    .card.marked { background: #e8e8e8 !important; }
+    .card.marked .card-name { color: #333 !important; }
+    .card.marked .card-hint { color: #666 !important; }
+    .header h1 { color: #333 !important; text-shadow: none !important; }
+    .board-title { color: #333 !important; }
+  }
+
+  @media (max-width: 520px) {
+    .board { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .card { padding: 6px 3px 5px; }
+    .card-icon { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page-bg">
+
+  <div class="header">
+    <h1>Lotería Farmacológica</h1>
+    <p>Recurso didáctico para el estudio de fármacos</p>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-primary" onclick="drawCard()">🎲 Cantar carta</button>
+    <button class="btn btn-secondary" onclick="newBoard()">🔄 Nueva tabla</button>
+    <button class="btn btn-secondary" onclick="resetBoard()">✖ Limpiar</button>
+    <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimir</button>
+  </div>
+
+  <div class="caller-section">
+    <div class="caller-card" id="callerCard">
+      <div class="caller-label">Carta actual</div>
+      <span class="caller-icon" id="callerIcon">💊</span>
+      <div class="caller-name" id="callerName">¡Presiona "Cantar carta"!</div>
+      <div class="caller-desc" id="callerDesc">para iniciar el juego</div>
+      <div class="caller-number" id="callerNum">#</div>
+    </div>
+  </div>
+
+  <div class="board-title">— Tu Tabla de Lotería —</div>
+  <div class="board" id="board"></div>
+
+  <div class="print-section">
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir tabla para clase</button>
+  </div>
+
+  <div class="footer">
+    Lotería de Farmacología — Recurso educativo · Haz clic en las cartas para marcarlas
+  </div>
+
+</div>
+
+<script>
+const allCards = [
+  { id:1, name:"Paracetamol", icon:"🌡️", hint:"Antipirético y analgésico. Inhibe COX central.", cat:"analgesico", catLabel:"Analgésico" },
+  { id:2, name:"Ibuprofeno", icon:"🔥", hint:"AINE no selectivo. Inhibe COX-1 y COX-2.", cat:"antiinflamatorio", catLabel:"AINE" },
+  { id:3, name:"Amoxicilina", icon:"🦠", hint:"Betalactámico. Inhibe síntesis de pared celular.", cat:"antibiotico", catLabel:"Antibiótico" },
+  { id:4, name:"Metformina", icon:"🍬", hint:"Biguanida. Reduce gluconeogénesis hepática.", cat:"endocrino", catLabel:"Endocrino" },
+  { id:5, name:"Omeprazol", icon:"🫁", hint:"IBP. Inhibe H⁺/K⁺ ATPasa gástrica.", cat:"otro", catLabel:"Gastroint." },
+  { id:6, name:"Losartán", icon:"❤️", hint:"ARA II. Bloquea receptor AT1 de angiotensina.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:7, name:"Diazepam", icon:"🧠", hint:"Benzodiacepina. Potencia GABA-A.", cat:"snc", catLabel:"SNC" },
+  { id:8, name:"Morfina", icon:"🥀", hint:"Opioide agonista μ. Analgesia potente.", cat:"analgesico", catLabel:"Opioide" },
+  { id:9, name:"Ciprofloxacino", icon:"🔬", hint:"Fluoroquinolona. Inhibe ADN girasa.", cat:"antibiotico", catLabel:"Antibiótico" },
+  { id:10, name:"Enalapril", icon:"💓", hint:"IECA. Inhibe enzima convertidora de angiotensina.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:11, name:"Fluoxetina", icon:"😊", hint:"ISRS. Inhibe recaptura de serotonina.", cat:"snc", catLabel:"SNC" },
+  { id:12, name:"Atorvastatina", icon:"🫀", hint:"Estatina. Inhibe HMG-CoA reductasa.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:13, name:"Insulina", icon:"💉", hint:"Hormona peptídica. Facilita captación de glucosa.", cat:"endocrino", catLabel:"Endocrino" },
+  { id:14, name:"Warfarina", icon:"🩸", hint:"Anticoagulante oral. Inhibe vitamina K epóxido reductasa.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:15, name:"Salbutamol", icon:"💨", hint:"Agonista β2. Broncodilatador de acción corta.", cat:"otro", catLabel:"Respiratorio" },
+  { id:16, name:"Prednisona", icon:"⚡", hint:"Glucocorticoide. Antiinflamatorio e inmunosupresor.", cat:"antiinflamatorio", catLabel:"Corticoide" },
+  { id:17, name:"Lidocaína", icon:"💎", hint:"Anestésico local. Bloquea canales de Na⁺.", cat:"analgesico", catLabel:"Anestésico" },
+  { id:18, name:"Metoprolol", icon:"🫀", hint:"Betabloqueador selectivo β1. Reduce FC y PA.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:19, name:"Ceftriaxona", icon:"🛡️", hint:"Cefalosporina 3ª gen. Amplio espectro.", cat:"antibiotico", catLabel:"Antibiótico" },
+  { id:20, name:"Haloperidol", icon:"🌀", hint:"Antipsicótico típico. Bloquea receptor D2.", cat:"snc", catLabel:"SNC" },
+  { id:21, name:"Levotiroxina", icon:"🦋", hint:"Hormona tiroidea sintética (T4).", cat:"endocrino", catLabel:"Endocrino" },
+  { id:22, name:"Amlodipino", icon:"🔴", hint:"Bloqueador de canales de Ca²⁺. Antihipertensivo.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:23, name:"Ranitidina", icon:"🧪", hint:"Antagonista H2. Reduce secreción ácida gástrica.", cat:"otro", catLabel:"Gastroint." },
+  { id:24, name:"Diclofenaco", icon:"🔥", hint:"AINE. Inhibe COX-1 y COX-2. Uso tópico y oral.", cat:"antiinflamatorio", catLabel:"AINE" },
+  { id:25, name:"Clonazepam", icon:"🌙", hint:"Benzodiacepina. Antiepiléptico y ansiolítico.", cat:"snc", catLabel:"SNC" },
+  { id:26, name:"Metoclopramida", icon:"🤢", hint:"Procinético. Antagonista D2 y agonista 5-HT4.", cat:"otro", catLabel:"Gastroint." },
+  { id:27, name:"Furosemida", icon:"💧", hint:"Diurético de asa. Inhibe cotransportador Na⁺/K⁺/2Cl⁻.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:28, name:"Azitromicina", icon:"🧬", hint:"Macrólido. Inhibe subunidad 50S ribosomal.", cat:"antibiotico", catLabel:"Antibiótico" },
+  { id:29, name:"Carbamazepina", icon:"⚡", hint:"Antiepiléptico. Bloquea canales de Na⁺.", cat:"snc", catLabel:"SNC" },
+  { id:30, name:"Tramadol", icon:"🎯", hint:"Opioide débil + inhibe recaptura NA y 5-HT.", cat:"analgesico", catLabel:"Analgésico" },
+  { id:31, name:"Hidroclorotiazida", icon:"💧", hint:"Diurético tiazídico. Inhibe cotransportador Na⁺/Cl⁻.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:32, name:"Fenitoína", icon:"🧠", hint:"Antiepiléptico. Estabiliza canales de Na⁺.", cat:"snc", catLabel:"SNC" },
+  { id:33, name:"Dexametasona", icon:"🌟", hint:"Glucocorticoide potente. 25x más que cortisol.", cat:"antiinflamatorio", catLabel:"Corticoide" },
+  { id:34, name:"Ketorolaco", icon:"💊", hint:"AINE potente. Uso parenteral analgésico.", cat:"antiinflamatorio", catLabel:"AINE" },
+  { id:35, name:"Claritromicina", icon:"🔗", hint:"Macrólido. Inhibe síntesis proteica 50S.", cat:"antibiotico", catLabel:"Antibiótico" },
+  { id:36, name:"Propranolol", icon:"🫀", hint:"Betabloqueador no selectivo. β1 y β2.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:37, name:"Gabapentina", icon:"🌊", hint:"Análogo GABA. Modula canales Ca²⁺ α2δ.", cat:"snc", catLabel:"SNC" },
+  { id:38, name:"Captopril", icon:"❤️", hint:"Primer IECA. Contiene grupo sulfhidrilo.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:39, name:"Naproxeno", icon:"🔥", hint:"AINE. Vida media larga. Inhibe COX.", cat:"antiinflamatorio", catLabel:"AINE" },
+  { id:40, name:"Litio", icon:"⚖️", hint:"Estabilizador del ánimo. Trastorno bipolar.", cat:"snc", catLabel:"SNC" },
+  { id:41, name:"Loratadina", icon:"🤧", hint:"Antihistamínico H1 de 2ª gen. No sedante.", cat:"otro", catLabel:"Antihistam." },
+  { id:42, name:"Digoxina", icon:"🫀", hint:"Glucósido cardíaco. Inhibe Na⁺/K⁺ ATPasa.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:43, name:"Heparina", icon:"🩸", hint:"Anticoagulante parenteral. Potencia antitrombina III.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:44, name:"Eritromicina", icon:"🦠", hint:"Macrólido. Alternativa a penicilina en alérgicos.", cat:"antibiotico", catLabel:"Antibiótico" },
+  { id:45, name:"Beclometasona", icon:"💨", hint:"Corticoide inhalado. Asma y rinitis.", cat:"otro", catLabel:"Respiratorio" },
+  { id:46, name:"Clopidogrel", icon:"🩸", hint:"Antiagregante. Inhibe receptor P2Y12 de ADP.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:47, name:"Metronidazol", icon:"🧫", hint:"Nitroimidazol. Anaerobios y protozoarios.", cat:"antibiotico", catLabel:"Antibiótico" },
+  { id:48, name:"Ácido Valproico", icon:"⚡", hint:"Antiepiléptico amplio espectro. Múltiples mecanismos.", cat:"snc", catLabel:"SNC" },
+  { id:49, name:"Espironolactona", icon:"💧", hint:"Diurético ahorrador de K⁺. Antagonista aldosterona.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:50, name:"Atropina", icon:"👁️", hint:"Anticolinérgico muscarínico. Midriasis y taquicardia.", cat:"otro", catLabel:"Autónomo" },
+  { id:51, name:"Nitroglicerina", icon:"💥", hint:"Vasodilatador. Libera NO. Angina de pecho.", cat:"cardiovascular", catLabel:"Cardiovasc." },
+  { id:52, name:"Clindamicina", icon:"🛡️", hint:"Lincosamida. Inhibe 50S. Anaerobios y G+.", cat:"antibiotico", catLabel:"Antibiótico" },
+  { id:53, name:"Risperidona", icon:"🌀", hint:"Antipsicótico atípico. Bloquea D2 y 5-HT2A.", cat:"snc", catLabel:"SNC" },
+  { id:54, name:"Aspirina", icon:"💊", hint:"AAS. Inhibe COX irreversiblemente. Antiagregante.", cat:"antiinflamatorio", catLabel:"AINE" },
+];
+
+let deck = [];
+let drawnCards = [];
+let boardCards = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function newBoard() {
+  const shuffled = shuffle(allCards);
+  boardCards = shuffled.slice(0, 16);
+  deck = shuffle(allCards);
+  drawnCards = [];
+  renderBoard();
+  resetCaller();
+}
+
+function resetBoard() {
+  document.querySelectorAll('.card.marked').forEach(c => c.classList.remove('marked'));
+  drawnCards = [];
+  deck = shuffle(allCards);
+  resetCaller();
+}
+
+function resetCaller() {
+  document.getElementById('callerIcon').textContent = '💊';
+  document.getElementById('callerName').textContent = '¡Presiona "Cantar carta"!';
+  document.getElementById('callerDesc').textContent = 'para iniciar el juego';
+  document.getElementById('callerNum').textContent = '#';
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  boardCards.forEach((card, idx) => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.dataset.id = card.id;
+    el.innerHTML = `
+      <span class="card-number">${card.id}</span>
+      <span class="card-category cat-${card.cat}">${card.catLabel}</span>
+      <span class="card-icon">${card.icon}</span>
+      <div class="card-name">${card.name}</div>
+      <div class="card-hint">${card.hint}</div>
+    `;
+    el.addEventListener('click', () => el.classList.toggle('marked'));
+    el.style.animationDelay = `${idx * 0.04}s`;
+    board.appendChild(el);
+  });
+}
+
+function drawCard() {
+  if (deck.length === 0) {
+    deck = shuffle(allCards);
+    drawnCards = [];
+  }
+
+  const card = deck.pop();
+  drawnCards.push(card);
+
+  const callerCard = document.getElementById('callerCard');
+  callerCard.style.transform = 'scale(0.9) rotateY(90deg)';
+
+  setTimeout(() => {
+    document.getElementById('callerIcon').textContent = card.icon;
+    document.getElementById('callerName').textContent = card.name;
+    document.getElementById('callerDesc').textContent = card.hint;
+    document.getElementById('callerNum').textContent = `#${card.id}`;
+    callerCard.style.transform = 'scale(1) rotateY(0deg)';
+  }, 200);
+
+  // Auto-highlight matching card on board
+  document.querySelectorAll('.card').forEach(el => {
+    if (parseInt(el.dataset.id) === card.id) {
+      el.style.boxShadow = '0 0 18px 4px rgba(212,160,23,0.6)';
+      setTimeout(() => { el.style.boxShadow = ''; }, 1500);
+    }
+  });
+}
+
+// Init
+newBoard();
+</script>
+</body>
+</html>
